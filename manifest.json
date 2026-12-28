@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Cursor Usage Tracker & Badge",
-  "version": "0.2.1",
-  "description": "Unofficial Cursor usage tracker: weekly X Subscription pool by product, legacy monthly pools, and additional usage spend.",
+  "name": "Grok Build Usage Tracker & Badge",
+  "version": "0.2.2",
+  "description": "Unofficial usage tracker for Grok Build (formerly Cursor): weekly X Subscription pool, legacy monthly pools, and extra spend.",
   "homepage_url": "https://github.com/zealot-network/cursor-usage-badge",
   "minimum_chrome_version": "111",
   "icons": {
@@ -25,7 +25,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Cursor Usage Tracker & Badge",
+    "default_title": "Grok Build Usage Tracker & Badge",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

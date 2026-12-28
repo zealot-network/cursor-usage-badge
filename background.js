@@ -1,14 +1,16 @@
 // background.js — MV3 service worker
-// Single source of truth for Cursor usage state; drives the badge.
+// Single source of truth for Grok Build (formerly Cursor) usage state;
+// drives the badge. Cursor was renamed Grok Build on Nov 30, 2026; the
+// cursor.com host, its cookie, and the "cursor" product id did not change.
 //
 // Two account shapes are supported:
 //
 //  • Unified ("The X Subscription", Oct 2026+): one weekly included pool
-//    shared across Cursor, Bugbot, Grok Bot and Grok, plus prepaid
+//    shared across Grok Build, Bugbot, Grok Bot and Grok, plus prepaid
 //    "additional usage". Read from the grok.com dashboard API
 //    (GET /dashboard/api/dashboard/v2/usage-status?scope=user). Plan name
 //    and prepaid credit are not readable from an extension (see grokGet).
-//  • Legacy Cursor plans (Pro / Pro+ / Ultra / Teams): two monthly pools
+//  • Legacy plans (Pro / Pro+ / Ultra / Teams, sold as Cursor): two monthly pools
 //    plus on-demand. Read from cursor.com GET /api/usage-summary; auth is
 //    the WorkosCursorSessionToken cookie.
 //
@@ -16,7 +18,7 @@
 // browser session (host_permissions + credentials: "include").
 
 const DEBUG = false;
-const dbg = (...args) => { if (DEBUG) console.log("[Cursor Usage Badge]", ...args); };
+const dbg = (...args) => { if (DEBUG) console.log("[Grok Build Usage Badge]", ...args); };
 
 const DEFAULT_STATE = {
   mode: null,           // "unified" | "legacy" | null
@@ -131,14 +133,14 @@ function computeBadge(state) {
       return {
         text: "!",
         color: COLOR_GREY,
-        title: `Cursor Usage Tracker — ${state.lastError}`,
+        title: `Grok Build Usage Tracker — ${state.lastError}`,
         fillPct: 0,
       };
     }
     return {
       text: "",
       color: COLOR_GREY,
-      title: "Cursor Usage Tracker — no data yet",
+      title: "Grok Build Usage Tracker — no data yet",
       fillPct: 0,
     };
   }
@@ -155,7 +157,7 @@ function computeBadge(state) {
 
   const parts = [];
   if (weeklyPct != null) parts.push(`Weekly pool: ${displayPct(weeklyPct)}%`);
-  if (cursorPct != null) parts.push(`Cursor Models: ${displayPct(cursorPct)}%`);
+  if (cursorPct != null) parts.push(`First-party models: ${displayPct(cursorPct)}%`);
   if (otherPct != null) parts.push(`Other Models: ${displayPct(otherPct)}%`);
   if (onDemand.status === "on") {
     const label = onDemand.overLimit
@@ -540,7 +542,7 @@ function parseUsageSummary(summary, period = null) {
       weekly: null,
       cursorModels:
         autoPct != null
-          ? { utilization: autoPct, label: "Cursor Models" }
+          ? { utilization: autoPct, label: "First-party models" }
           : null,
       otherModels:
         apiPct != null
@@ -581,7 +583,7 @@ function parseUsageSummary(summary, period = null) {
 // ─── Parse grok.com usage-status (unified accounts) ─────────────────────────
 
 const PRODUCT_LABELS = {
-  cursor: "Cursor",
+  cursor: "Grok Build", // id unchanged by the rename
   bugbot: "Bugbot",
   "grok-bot": "Grok Bot",
   "grok-chat": "Grok",
@@ -739,7 +741,7 @@ async function doFetchUsage(force = false) {
   // Unified (X Subscription) accounts live on grok.com; try that first and
   // keep the result as a fallback if the legacy cursor.com path fails.
   // grok.com cannot say whether an account is unified, so: a weekly pool that
-  // Cursor or Bugbot has drawn from is unified; otherwise a signed-in legacy
+  // Grok Build or Bugbot has drawn from is unified; otherwise a signed-in legacy
   // cursor.com session wins, and the weekly pool is the fallback.
   let unified = null;
 
@@ -757,7 +759,7 @@ async function doFetchUsage(force = false) {
       await mergeState({
         lastError: unreachable
           ? "Couldn't reach grok.com — will retry."
-          : "Not signed in to Cursor or Grok.",
+          : "Not signed in to Grok or Cursor.",
         errorCode: unreachable ? "network" : "no_session",
         lastErrorAt: Date.now(),
       });
@@ -826,16 +828,16 @@ async function doFetchUsage(force = false) {
       await commit(unified.parsed);
       return;
     }
-    console.error("[Cursor Usage Badge] fetch error:", err);
+    console.error("[Grok Build Usage Badge] fetch error:", err);
     let errorCode = "unknown";
     let lastError = err.message || "Failed to fetch usage";
     if (err instanceof ApiError) {
       if (err.status === 401 || err.status === 403) {
         errorCode = "auth";
-        lastError = "Cursor session expired or unauthorized.";
+        lastError = "cursor.com session expired or unauthorized.";
       } else if (err.status === 404) {
         errorCode = "unknown";
-        lastError = "Cursor usage API not found — the API may have changed.";
+        lastError = "cursor.com usage API not found — the API may have changed.";
       } else if (err.status === 429) {
         errorCode = "network";
         lastError = "Rate limited by cursor.com — backing off.";

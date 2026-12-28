@@ -1,24 +1,26 @@
-# Cursor Usage Tracker & Badge
+# Grok Build Usage Tracker & Badge
 
-A Chrome extension that tracks your Cursor usage in your browser toolbar. Works with The X Subscription (Cursor + Grok + X) and with legacy Cursor plans.
+A Chrome extension that tracks your Grok Build (formerly Cursor) usage in your browser toolbar. Works with The X Subscription (Grok Build + Grok + X) and with legacy plans (Pro, Pro+, Ultra and Teams, sold as Cursor).
 
-> **Unofficial.** This is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Anysphere / Cursor, Grok, X, or SpaceXSI. "Cursor" is a trademark of Anysphere, Inc., used here only to describe what the extension does.
+> **Unofficial.** This is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Grok, X, SpaceXSI, SpaceX, or Anysphere (Cursor). "Grok", "Grok Build" and "Cursor" are trademarks of their respective owners, used here only to describe what the extension does.
 
-On The X Subscription the badge shows your weekly included pool; on a legacy plan it shows the worst of your two monthly pools (Cursor Models vs Other Models). The plan type is detected automatically. Click the badge for the full breakdown.
+> **Renamed.** Cursor became [Grok Build](https://grok.com/news/cursor-is-now-grok-build) on November 30, 2026, so this extension, formerly "Cursor Usage Tracker & Badge", was renamed too. Legacy plan usage is still read from cursor.com.
+
+On The X Subscription the badge shows your weekly included pool; on a legacy plan it shows the worst of your two monthly pools (First-party models vs Other Models). The plan type is detected automatically. Click the badge for the full breakdown.
 
 ## Features
 
 **The X Subscription (weekly pool)**
-- Weekly included pool percentage, shared across Cursor, Bugbot, Grok Bot and Grok
+- Weekly included pool percentage, shared across Grok Build, Bugbot, Grok Bot and Grok
 - Split by product, matching the grok.com usage page
 - Weekly reset date with a live countdown
 - Additional usage: spend this month vs monthly limit, with an over-limit flag
 - Not shown: plan name and prepaid credit balance. grok.com does not let an extension read them.
 
-The sections below apply to legacy Cursor plans.
+The sections below apply to legacy plans.
 
 **Monthly pools**
-- Cursor Models pool percentage (Auto / first-party models)
+- First-party models pool percentage (called Cursor Models before the rename)
 - Other Models pool percentage (third-party API models)
 - Shared billing-cycle reset date with a live countdown (`3d 4h left`)
 - Badge color escalates on the worse of the two pools
@@ -48,7 +50,7 @@ The sections below apply to legacy Cursor plans.
 
 The extension reads the same unofficial dashboard APIs the web dashboards use, so the numbers match what you see there.
 
-- `background.js` — service worker, single source of truth. Every 3 minutes it first asks grok.com (`GET /dashboard/api/dashboard/v2/usage-status?scope=user`). If the weekly pool shows Cursor usage, or there is no cursor.com session, that is the answer. Otherwise it polls cursor.com `GET /api/usage-summary`, falling back to `POST /api/dashboard/get-current-period-usage` if the summary is thin.
+- `background.js` — service worker, single source of truth. Every 3 minutes it first asks grok.com (`GET /dashboard/api/dashboard/v2/usage-status?scope=user`). If the weekly pool shows Grok Build usage, or there is no cursor.com session, that is the answer. Otherwise it polls cursor.com `GET /api/usage-summary`, falling back to `POST /api/dashboard/get-current-period-usage` if the summary is thin.
 - `popup.html` / `popup.js` — the UI. Renders pool bars, on-demand card, plan pill, and reset countdown.
 
 Auth uses your existing browser sessions on `grok.com` and `cursor.com`. No token pasting required — just stay signed in to the dashboard in Chrome.
@@ -56,7 +58,7 @@ Auth uses your existing browser sessions on `grok.com` and `cursor.com`. No toke
 ## Permissions
 
 - `storage` — persists usage state between browser restarts
-- `cookies` — detects whether a Cursor session cookie is present
+- `cookies` — detects whether a cursor.com session cookie is present
 - `alarms` — periodic background refresh every 3 minutes
 - `host_permissions: ["https://cursor.com/*", "https://grok.com/*"]` — required to call the two usage dashboards on your behalf
 
@@ -83,7 +85,7 @@ There's no build step. Edit the files in place and reload the extension at `chro
 To package for the Chrome Web Store:
 
 ```bash
-zip -r ../cursor-usage-badge-v0.2.1.zip . -x "*.DS_Store" -x "__MACOSX/*" -x ".git/*"
+zip -r ../cursor-usage-badge-v0.2.2.zip . -x "*.DS_Store" -x "__MACOSX/*" -x ".git/*"
 ```
 
 ## Smoke test
@@ -94,7 +96,7 @@ zip -r ../cursor-usage-badge-v0.2.1.zip . -x "*.DS_Store" -x "__MACOSX/*" -x ".g
 4. Confirm the badge shows a percentage and the popup shows:
    - Plan pill (legacy plans only)
    - Reset date + countdown
-   - Weekly pool % with product split (unified), or Cursor Models % and Other Models % (legacy)
+   - Weekly pool % with product split (unified), or First-party models % and Other Models % (legacy)
    - Additional usage / on-demand status (and spend bar if a limit is set)
 
 ## License

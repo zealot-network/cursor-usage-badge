@@ -40,7 +40,7 @@ const UNIFIED_USAGE_URL = "https://grok.com/dashboard/usage";
 
 const SIGN_IN_STEPS =
   "<li>On The X Subscription: open <strong>grok.com/dashboard/usage</strong></li>" +
-  "<li>On a legacy Cursor plan: open <strong>cursor.com/dashboard/usage</strong></li>" +
+  "<li>On a legacy plan (Pro, Pro+, Ultra, Teams): open <strong>cursor.com/dashboard/usage</strong></li>" +
   "<li>Sign in if prompted, then come back and click <strong>Refresh</strong></li></ol>";
 
 const ERROR_COPY = {
@@ -233,7 +233,7 @@ function render(state) {
   // The X Subscription plan name is not readable from an extension.
   tierEl.style.display = unified && !state.subscriptionTier ? "none" : "";
   tierEl.title = state.subscriptionTier
-    ? unified ? "Detected plan (The X Subscription)" : "Detected Cursor plan"
+    ? unified ? "Detected plan (The X Subscription)" : "Detected legacy plan"
     : "Plan not detected yet — open your usage dashboard and refresh";
 
   // Billing cycle countdown banner
@@ -259,14 +259,14 @@ function render(state) {
   poolsHeading.textContent = unified ? "[ Weekly included ]" : "[ Monthly pools ]";
   if (unified && state.pools?.weekly) {
     pools.push({
-      label: "Cursor · Grok · Grok Bot",
+      label: "Grok Build · Grok · Grok Bot",
       utilization: state.pools.weekly.utilization,
       products: state.pools.weekly.products,
     });
   }
   if (!unified && state.pools?.cursorModels) {
     pools.push({
-      label: state.pools.cursorModels.label || "Cursor Models",
+      label: state.pools.cursorModels.label || "First-party models",
       utilization: state.pools.cursorModels.utilization,
     });
   }
